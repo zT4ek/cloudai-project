@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+# 프로젝트 루트를 import 경로에 넣어 `from src...`, `from run import ...`이
+# 동작하게 한다. 이 설정이 없으면 루트에 conftest/패키지 메타가 없어
+# 맨 `pytest` 실행이 `ModuleNotFoundError: No module named 'src'`로 실패한다.
+pythonpath = ["."]
+testpaths = ["tests"]

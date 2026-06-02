@@ -1,0 +1,9 @@
+langgraph
+langchain
+langchain-openai
+pydantic
+python-dotenv
+pyarrow==15.0.2
+streamlit
+slack-bolt
+pytest
