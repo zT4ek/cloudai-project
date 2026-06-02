@@ -1,0 +1,71 @@
+from unittest.mock import patch
+
+from src.nodes.extract import extract
+from src.state import ExtractResult, ExtractedTask
+
+
+def test_extract_maps_structured_output_to_tasks():
+    state = {
+        "raw_text": "",
+        "reference_date": "2026-06-02",
+        "messages": [
+            {"speaker": "영희", "time": "오후 2:15", "text": "내가 PPT 할게 수욜까지"}
+        ],
+        "members": ["영희"],
+        "tasks": [],
+        "gaps": [],
+        "needs_review": [],
+        "iteration": 0,
+        "board": None,
+    }
+    result = ExtractResult(
+        tasks=[
+            ExtractedTask(
+                content="PPT 만들기",
+                assignee="영희",
+                deadline_raw="수욜까지",
+                source_quote="내가 PPT 할게 수욜까지",
+            ),
+            ExtractedTask(
+                content="자료조사",
+                assignee=None,
+                deadline_raw=None,
+                source_quote="자료조사도 해야 해",
+            ),
+        ]
+    )
+
+    with patch("src.nodes.extract.build_extract_chain") as build_chain:
+        build_chain.return_value.invoke.return_value = result
+        out = extract(state)
+
+    assert out["tasks"] == [
+        {
+            "id": "T001",
+            "content": "PPT 만들기",
+            "assignee": "영희",
+            "deadline_raw": "수욜까지",
+            "deadline": None,
+            "priority": None,
+            "status": "needs_review",
+            "source_quote": "내가 PPT 할게 수욜까지",
+            "resolution_quotes": [],
+        },
+        {
+            "id": "T002",
+            "content": "자료조사",
+            "assignee": None,
+            "deadline_raw": None,
+            "deadline": None,
+            "priority": None,
+            "status": "needs_review",
+            "source_quote": "자료조사도 해야 해",
+            "resolution_quotes": [],
+        },
+    ]
+    build_chain.return_value.invoke.assert_called_once_with(
+        {
+            "conversation": "[오후 2:15] 영희 : 내가 PPT 할게 수욜까지",
+            "members": "영희",
+        }
+    )
