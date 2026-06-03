@@ -1,6 +1,6 @@
 """Slack 실시간 봇 진입점 (Socket Mode).
 
-`/정리` 슬래시 커맨드나 봇 멘션(@봇)이 들어오면, 해당 채널의 최근 대화를
+`/taskmate` 슬래시 커맨드나 봇 멘션(@봇)이 들어오면, 해당 채널의 최근 대화를
 가져와 기존 파이프라인으로 할 일 보드를 만들어 채널에 게시한다.
 
 명령/멘션 트리거 방식이라 메시지를 따로 버퍼링하지 않고, 트리거 시점에
@@ -70,7 +70,7 @@ def _run_and_post(client, channel_id: str, say) -> None:
         say(f"처리 중 오류가 발생했어요: {exc}")
 
 
-@app.command("/정리")
+@app.command("/taskmate")
 def handle_command(ack, command, client, say):
     ack()
     _run_and_post(client, command["channel_id"], say)

@@ -96,7 +96,7 @@ python slack_bot.py
 ```
 
 `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, `OPENAI_API_KEY`가 `.env`에 있어야 한다.
-채널에서 `/정리` 슬래시 커맨드나 봇 멘션(`@봇`)이 들어오면 최근 대화를 조회해
+채널에서 `/taskmate` 슬래시 커맨드나 봇 멘션(`@봇`)이 들어오면 최근 대화를 조회해
 보드를 게시한다. Socket Mode라 공개 URL은 필요 없고, Streamlit 데모와 별개 진입점으로
 공존한다. 봇 구동 전 Slack 앱 설정이 필요하다.
 
@@ -104,7 +104,7 @@ python slack_bot.py
 |------|------|
 | Socket Mode | 켜고 App-Level Token(`xapp-`, scope `connections:write`) 발급 |
 | Bot Token Scopes | `app_mentions:read`, `channels:history`, `chat:write`, `commands` |
-| Slash Commands | `/정리` 생성 |
+| Slash Commands | `/taskmate` 생성 |
 | Event Subscriptions | bot event `app_mention` 구독 |
 | Install | 워크스페이스 설치 후 Bot Token(`xoxb-`) 획득, 채널에 `/invite @봇` |
 

@@ -82,7 +82,7 @@
 MVP가 안정화된 뒤 입력·출력 채널을 Slack으로 확장했다. 추론 파이프라인
 (`parse`~`board`)은 그대로 두고, 채널 어댑터만 추가하는 방식이다.
 
-- `slack_bot.py`: Bolt + Socket Mode 진입점. `/정리` 커맨드나 봇 멘션이 트리거.
+- `slack_bot.py`: Bolt + Socket Mode 진입점. `/taskmate` 커맨드나 봇 멘션이 트리거.
 - `src/channel/slack_adapter.py`: Slack 대화 기록을 기존 카카오톡 포맷 `raw_text`로
   재조립해 `parse`에 그대로 넣는다. 그래프·노드·State는 수정하지 않는다.
 - `src/channel/format_board.py`: `board`를 Slack Block Kit 메시지로 변환.
