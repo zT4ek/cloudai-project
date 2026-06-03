@@ -12,11 +12,12 @@ def build_resolve_chain():
 
 
 def call_resolve_llm(state: TeamTaskState) -> ResolveResult:
+    by_id = {task["id"]: task for task in state["tasks"]}
     return build_resolve_chain().invoke(
         {
             "members": ", ".join(state["members"]),
             "gaps": "\n".join(
-                f"{gap['task_id']} / {gap['type']}"
+                f"{gap['task_id']} / {gap['type']} / 할 일: \"{by_id.get(gap['task_id'], {}).get('content', '')}\""
                 for gap in state["gaps"]
             ),
             "conversation": format_messages(state["messages"]),
