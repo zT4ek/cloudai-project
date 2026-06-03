@@ -11,6 +11,16 @@ def build_extract_chain():
     )
 
 
+def _clean(value):
+    """LLM이 빈 값을 'None'/'미정'/빈 문자열로 줘도 진짜 None으로 정규화한다."""
+    if value is None:
+        return None
+    stripped = value.strip()
+    if stripped == "" or stripped.lower() == "none" or stripped == "미정":
+        return None
+    return stripped
+
+
 def extract(state: TeamTaskState) -> dict:
     result = build_extract_chain().invoke(
         {
@@ -25,8 +35,8 @@ def extract(state: TeamTaskState) -> dict:
             {
                 "id": f"T{index:03d}",
                 "content": item.content,
-                "assignee": item.assignee,
-                "deadline_raw": item.deadline_raw,
+                "assignee": _clean(item.assignee),
+                "deadline_raw": _clean(item.deadline_raw),
                 "deadline": None,
                 "priority": None,
                 "status": "needs_review",
