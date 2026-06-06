@@ -34,8 +34,20 @@ def next_weekday(reference: date, weekday: int) -> date:
     return reference + timedelta(days=days)
 
 
+# 날짜 전용 설계라 시간대 표현은 저장하지 않고, 날짜만 정규화되도록 꼬리말을 떼어낸다.
+_TIME_OF_DAY = ("오전", "오후", "아침", "점심", "저녁", "밤", "중")
+
+
 def normalize_deadline(raw: str, reference: date) -> date | None:
     text = raw.strip().removesuffix("까지").strip()
+    for particle in ("으로", "로"):
+        if text.endswith(particle):
+            text = text[: -len(particle)].strip()
+            break
+    for token in _TIME_OF_DAY:
+        if text.endswith(token):
+            text = text[: -len(token)].strip().removesuffix("까지").strip()
+            break
     if text == "오늘":
         return reference
     if text == "내일":

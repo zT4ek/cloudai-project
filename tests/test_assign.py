@@ -44,6 +44,15 @@ def test_normalize_deadline_supported_expressions():
     assert normalize_deadline("이번 주 월요일", reference) is None
 
 
+def test_normalize_deadline_strips_time_of_day():
+    reference = date.fromisoformat("2026-06-02")
+
+    assert normalize_deadline("오늘 중", reference).isoformat() == "2026-06-02"
+    assert normalize_deadline("오늘 중으로", reference).isoformat() == "2026-06-02"
+    assert normalize_deadline("내일 오후", reference).isoformat() == "2026-06-03"
+    assert normalize_deadline("목요일 오전까지", reference).isoformat() == "2026-06-04"
+
+
 def test_assign_normalizes_deadline_priority_and_confirmed_status():
     out = assign(_state([_task("T001", "영희", "내일")]))
 
