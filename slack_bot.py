@@ -23,7 +23,8 @@ from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
 from run import make_initial_state
-from src.channel.format_board import format_board_blocks
+from src.channel.format_board import filter_board_by_assignee, format_board_blocks
+from src.channel.slack_command import parse_command_args
 from src.channel.slack_adapter import slack_messages_to_raw_text
 from src.graph import build_graph
 
@@ -53,9 +54,14 @@ def _make_resolver(client):
     return resolve
 
 
-def _run_and_post(client, channel_id: str, say) -> None:
+def _run_and_post(
+    client, channel_id: str, say, target: str | None = None, oldest: float | None = None
+) -> None:
     try:
-        history = client.conversations_history(channel=channel_id, limit=HISTORY_LIMIT)
+        params = {"channel": channel_id, "limit": HISTORY_LIMIT}
+        if oldest is not None:
+            params["oldest"] = str(oldest)
+        history = client.conversations_history(**params)
         raw_text = slack_messages_to_raw_text(
             history["messages"], _make_resolver(client)
         )
@@ -65,7 +71,13 @@ def _run_and_post(client, channel_id: str, say) -> None:
 
         state = make_initial_state(raw_text, date.today().isoformat())
         result = build_graph().invoke(state, {"recursion_limit": 20})
-        say(blocks=format_board_blocks(result["board"]), text="팀 할 일 체크리스트")
+        board = result["board"]
+        if target:
+            board = filter_board_by_assignee(board, target)
+            if not board["groups"] and not board["completed"]:
+                say(f"'{target}' 담당자의 할 일을 찾지 못했어요.")
+                return
+        say(blocks=format_board_blocks(board), text="팀 할 일 체크리스트")
     except Exception as exc:
         say(f"처리 중 오류가 발생했어요: {exc}")
 
@@ -73,7 +85,8 @@ def _run_and_post(client, channel_id: str, say) -> None:
 @app.command("/taskmate")
 def handle_command(ack, command, client, say):
     ack()
-    _run_and_post(client, command["channel_id"], say)
+    oldest, target = parse_command_args(command.get("text", "").strip())
+    _run_and_post(client, command["channel_id"], say, target, oldest)
 
 
 @app.event("app_mention")
