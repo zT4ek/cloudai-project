@@ -210,3 +210,4 @@ MVP에서는 위와 같은 단일 행 메시지만 처리한다. 날짜 구분�
 | `sample_chat_complete.txt` | 처음부터 담당자와 기한이 모두 있는 경우 |
 | `sample_chat_resolvable.txt` | 대화 근거로 누락을 보완할 수 있는 경우 |
 | `sample_chat_review.txt` | 근거가 없어 사람이 확인해야 하는 경우 |
+| `sample_chat_extended.txt` | 완료 발언·시간대 기한·여러 담당자(개인별 출력)를 보여주는 경우 |
