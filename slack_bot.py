@@ -1,18 +1,7 @@
-"""Slack 실시간 봇 진입점 (Socket Mode).
+"""Slack 봇 진입점 (Socket Mode).
 
-`/taskmate` 슬래시 커맨드나 봇 멘션(@봇)이 들어오면, 해당 채널의 최근 대화를
-가져와 기존 파이프라인으로 할 일 보드를 만들어 채널에 게시한다.
-
-명령/멘션 트리거 방식이라 메시지를 따로 버퍼링하지 않고, 트리거 시점에
-`conversations.history`로 최근 메시지를 한 번에 조회한다.
-
-실행:
-    python slack_bot.py
-
-필요 환경 변수(.env):
-    SLACK_BOT_TOKEN=xoxb-...   # OAuth Bot Token
-    SLACK_APP_TOKEN=xapp-...   # App-Level Token (Socket Mode, connections:write)
-    OPENAI_API_KEY=...         # 파이프라인용
+실행: python slack_bot.py
+필요 환경변수(.env): SLACK_BOT_TOKEN, SLACK_APP_TOKEN, OPENAI_API_KEY
 """
 
 import os
@@ -24,8 +13,8 @@ from slack_bolt.adapter.socket_mode import SocketModeHandler
 
 from run import make_initial_state
 from src.channel.format_board import filter_board_by_assignee, format_board_blocks
-from src.channel.slack_command import parse_command_args
 from src.channel.slack_adapter import slack_messages_to_raw_text
+from src.channel.slack_command import parse_command_args
 from src.graph import build_graph
 
 # 트리거 시 조회할 최근 메시지 수
