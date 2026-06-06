@@ -29,8 +29,15 @@ def extract(state: TeamTaskState) -> dict:
         }
     )
 
+    message_texts = {message["text"] for message in state["messages"]}
+
     tasks = []
     for index, item in enumerate(result.tasks, start=1):
+        completed = bool(
+            item.completed
+            and item.completion_quote
+            and item.completion_quote in message_texts
+        )
         tasks.append(
             {
                 "id": f"T{index:03d}",
@@ -42,6 +49,7 @@ def extract(state: TeamTaskState) -> dict:
                 "status": "needs_review",
                 "source_quote": item.source_quote,
                 "resolution_quotes": [],
+                "completed": completed,
             }
         )
     return {"tasks": tasks}

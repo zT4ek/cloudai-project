@@ -45,6 +45,22 @@ if uploaded_file is not None:
                         hide_index=True,
                     )
 
+                completed = board.get("completed", [])
+                if completed:
+                    st.subheader("완료")
+                    st.dataframe(
+                        [
+                            {
+                                "ID": task["id"],
+                                "할 일": task["content"],
+                                "담당자": task["assignee"] or "담당자 미정",
+                            }
+                            for task in completed
+                        ],
+                        use_container_width=True,
+                        hide_index=True,
+                    )
+
                 st.subheader("확인 필요")
                 st.dataframe(board["needs_review"], use_container_width=True, hide_index=True)
         except Exception as exc:

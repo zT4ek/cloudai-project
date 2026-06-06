@@ -19,6 +19,7 @@ class Task(TypedDict):
     status: Literal["confirmed", "needs_review"]
     source_quote: str
     resolution_quotes: list[str]
+    completed: bool
 
 
 class Gap(TypedDict):
@@ -40,6 +41,7 @@ class BoardGroup(TypedDict):
 class BoardData(TypedDict):
     groups: list[BoardGroup]
     needs_review: list[ReviewItem]
+    completed: list[Task]
 
 
 class TeamTaskState(TypedDict):
@@ -59,6 +61,14 @@ class ExtractedTask(BaseModel):
     assignee: Optional[str] = Field(default=None, description="담당자")
     deadline_raw: Optional[str] = Field(default=None, description="기한 원문")
     source_quote: str = Field(description="근거가 된 실제 대화 한 줄")
+    completed: bool = Field(
+        default=False,
+        description="대화에서 이미 끝냈다고 명확히 밝혀진 할 일이면 True",
+    )
+    completion_quote: Optional[str] = Field(
+        default=None,
+        description="완료를 밝힌 실제 대화 한 줄. completed=True일 때만 채운다",
+    )
 
 
 class ExtractResult(BaseModel):
