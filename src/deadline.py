@@ -34,11 +34,12 @@ def next_weekday(reference: date, weekday: int) -> date:
     return reference + timedelta(days=days)
 
 
-# 날짜 전용 설계라 시간대 표현은 저장하지 않고, 날짜만 정규화되도록 꼬리말을 떼어낸다.
+# 시간대 꼬리말(오전/오후/중 등)은 떼고 날짜만 본다
 _TIME_OF_DAY = ("오전", "오후", "아침", "점심", "저녁", "밤", "중")
 
 
-def normalize_deadline(raw: str, reference: date) -> date | None:
+def _strip_qualifiers(raw: str) -> str:
+    """'까지', 조사(으로/로), 시간대 꼬리말을 떼어 날짜 표현만 남긴다."""
     text = raw.strip().removesuffix("까지").strip()
     for particle in ("으로", "로"):
         if text.endswith(particle):
@@ -48,6 +49,29 @@ def normalize_deadline(raw: str, reference: date) -> date | None:
         if text.endswith(token):
             text = text[: -len(token)].strip().removesuffix("까지").strip()
             break
+    return text
+
+
+def _week_relative(text: str, reference: date) -> date | None:
+    """'이번 주 수요일', '다음 주 월요일' 같은 표현을 해석한다."""
+    for prefix, week_offset in (("이번 주 ", 0), ("다음 주 ", 1)):
+        if not text.startswith(prefix):
+            continue
+        weekday_text = text.removeprefix(prefix)
+        if weekday_text not in WEEKDAY_ALIASES:
+            return None
+        monday = reference - timedelta(days=reference.weekday())
+        candidate = monday + timedelta(
+            days=week_offset * 7 + WEEKDAY_ALIASES[weekday_text]
+        )
+        if week_offset == 0 and candidate < reference:
+            return None
+        return candidate
+    return None
+
+
+def normalize_deadline(raw: str, reference: date) -> date | None:
+    text = _strip_qualifiers(raw)
     if text == "오늘":
         return reference
     if text == "내일":
@@ -59,20 +83,7 @@ def normalize_deadline(raw: str, reference: date) -> date | None:
             return None
     if text in WEEKDAY_ALIASES:
         return next_weekday(reference, WEEKDAY_ALIASES[text])
-
-    for prefix, week_offset in (("이번 주 ", 0), ("다음 주 ", 1)):
-        if text.startswith(prefix):
-            weekday_text = text.removeprefix(prefix)
-            if weekday_text not in WEEKDAY_ALIASES:
-                return None
-            monday = reference - timedelta(days=reference.weekday())
-            candidate = monday + timedelta(
-                days=week_offset * 7 + WEEKDAY_ALIASES[weekday_text]
-            )
-            if week_offset == 0 and candidate < reference:
-                return None
-            return candidate
-    return None
+    return _week_relative(text, reference)
 
 
 def calculate_priority(deadline: date | None, reference: date) -> str:
