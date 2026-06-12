@@ -112,6 +112,51 @@ def test_resolve_adds_review_when_quote_is_missing_or_decision_omitted():
     ]
 
 
+def test_resolve_accepts_partial_sentence_quote_but_rejects_fabricated():
+    state = _state()
+    state["messages"] = [
+        {
+            "speaker": "철수",
+            "time": "오후 3:10",
+            "text": "자료조사는 내가 할게. 다른 건 나중에 정하자.",
+        },
+    ]
+    result = ResolveResult(
+        decisions=[
+            ResolveDecision(
+                task_id="T001",
+                field="assignee",
+                value="철수",
+                confident=True,
+                reason="화자가 맡겠다고 말함",
+                # 여러 문장 메시지 중 근거가 된 한 문장만 인용
+                source_quote="자료조사는 내가 할게.",
+            ),
+            ResolveDecision(
+                task_id="T001",
+                field="deadline",
+                value="금요일",
+                confident=True,
+                reason="지어낸 근거",
+                source_quote="자료조사는 금요일까지 부탁해",
+            ),
+        ]
+    )
+
+    with patch("src.nodes.resolve.build_resolve_chain") as build_chain:
+        build_chain.return_value.invoke.return_value = result
+        out = resolve(state)
+
+    task = out["tasks"][0]
+    # 부분 문장 인용은 인정된다
+    assert task["assignee"] == "철수"
+    # 대화에 존재하지 않는 문장은 여전히 차단된다
+    assert task["deadline_raw"] is None
+    assert out["needs_review"] == [
+        {"task_id": "T001", "type": "deadline", "reason": "지어낸 근거"}
+    ]
+
+
 def test_resolve_does_not_duplicate_existing_review():
     state = _state()
     state["needs_review"] = [

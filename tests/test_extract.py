@@ -114,3 +114,41 @@ def test_extract_marks_completed_only_with_real_quote():
     assert out["tasks"][0]["completed"] is True
     # completion_quote가 실제 대화에 없으면 완료로 처리하지 않는다
     assert out["tasks"][1]["completed"] is False
+
+
+def test_extract_accepts_partial_sentence_completion_quote():
+    state = {
+        "raw_text": "",
+        "reference_date": "2026-06-02",
+        "messages": [
+            {
+                "speaker": "지은",
+                "time": "오전 10:01",
+                "text": "프로필 UI는 방금 다 끝냈어요. 이제 API 연동만 남았습니다.",
+            },
+        ],
+        "members": ["지은"],
+        "tasks": [],
+        "gaps": [],
+        "needs_review": [],
+        "iteration": 0,
+        "board": None,
+    }
+    result = ExtractResult(
+        tasks=[
+            ExtractedTask(
+                content="프로필 UI",
+                assignee="지은",
+                source_quote="프로필 UI는 방금 다 끝냈어요. 이제 API 연동만 남았습니다.",
+                completed=True,
+                # 여러 문장 메시지 중 완료를 밝힌 한 문장만 인용
+                completion_quote="프로필 UI는 방금 다 끝냈어요.",
+            ),
+        ]
+    )
+
+    with patch("src.nodes.extract.build_extract_chain") as build_chain:
+        build_chain.return_value.invoke.return_value = result
+        out = extract(state)
+
+    assert out["tasks"][0]["completed"] is True

@@ -36,7 +36,8 @@ def extract(state: TeamTaskState) -> dict:
         completed = bool(
             item.completed
             and item.completion_quote
-            and item.completion_quote in message_texts
+            # 완료 근거가 메시지의 한 문장이어도 인정한다
+            and any(item.completion_quote in text for text in message_texts)
         )
         tasks.append(
             {

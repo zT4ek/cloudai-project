@@ -49,7 +49,9 @@ def resolve(state: TeamTaskState) -> dict:
         if (
             decision.confident
             and decision.value
-            and decision.source_quote in message_texts
+            and decision.source_quote
+            # 근거 문장이 메시지 일부로 포함돼 있어도 인정한다
+            and any(decision.source_quote in text for text in message_texts)
         ):
             task = by_id[decision.task_id]
             if decision.field == "assignee":
