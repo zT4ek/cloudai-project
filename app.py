@@ -45,7 +45,7 @@ if uploaded_file is not None:
                             }
                             for task in group["tasks"]
                         ],
-                        use_container_width=True,
+                        width="stretch",
                         hide_index=True,
                     )
 
@@ -61,11 +61,11 @@ if uploaded_file is not None:
                             }
                             for task in completed
                         ],
-                        use_container_width=True,
+                        width="stretch",
                         hide_index=True,
                     )
 
                 st.subheader("확인 필요")
-                st.dataframe(board["needs_review"], use_container_width=True, hide_index=True)
+                st.dataframe(board["needs_review"], width="stretch", hide_index=True)
         except Exception as exc:
             st.error(str(exc))
