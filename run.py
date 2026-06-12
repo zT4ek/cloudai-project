@@ -1,6 +1,7 @@
 import argparse
 import json
 
+from src.channel.kakao_export import convert_export_text
 from src.graph import build_graph
 
 
@@ -25,7 +26,9 @@ def main() -> None:
     args = parser.parse_args()
 
     with open(args.chat_file, encoding="utf-8") as file:
-        raw_text = file.read()
+        raw_text = convert_export_text(file.read())
+    if not raw_text:
+        raise SystemExit(f"지원하는 카카오톡 export 포맷을 인식하지 못했습니다: {args.chat_file}")
 
     result = build_graph().invoke(
         make_initial_state(raw_text, args.reference_date),

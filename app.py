@@ -3,6 +3,7 @@ from datetime import date
 import streamlit as st
 
 from run import make_initial_state
+from src.channel.kakao_export import convert_export_text
 from src.graph import build_graph
 
 
@@ -13,13 +14,16 @@ uploaded_file = st.file_uploader("대화 파일", type=["txt"])
 reference_date = st.date_input("기준일", value=date.today())
 
 if uploaded_file is not None:
-    raw_text = uploaded_file.getvalue().decode("utf-8")
+    original_text = uploaded_file.getvalue().decode("utf-8")
+    raw_text = convert_export_text(original_text)
     left, right = st.columns(2)
     with left:
         st.subheader("원본 대화")
-        st.text_area("raw_text", raw_text, height=360, label_visibility="collapsed")
+        st.text_area("raw_text", original_text, height=360, label_visibility="collapsed")
 
-    if st.button("실행", type="primary"):
+    if not raw_text:
+        st.error("지원하는 카카오톡 export 포맷을 인식하지 못했습니다. 파일을 확인해 주세요.")
+    elif st.button("실행", type="primary"):
         try:
             result = build_graph().invoke(
                 make_initial_state(raw_text, reference_date.isoformat()),
