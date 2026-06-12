@@ -4,7 +4,7 @@
 
 공식 문서:
 
-- OpenAI 모델: https://platform.openai.com/docs/models/gpt-4o-mini
+- OpenAI 모델: https://platform.openai.com/docs/models/gpt-5
 - LangChain `ChatOpenAI`: https://docs.langchain.com/oss/python/integrations/chat/openai
 - LangGraph: https://docs.langchain.com/oss/python/langgraph/overview
 
@@ -25,7 +25,7 @@ from langchain_openai import ChatOpenAI
 
 
 def get_llm() -> ChatOpenAI:
-    return ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    return ChatOpenAI(model="gpt-5")
 ```
 
 모델 변경은 이 파일에서만 한다.

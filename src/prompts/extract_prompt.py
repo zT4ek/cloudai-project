@@ -8,6 +8,8 @@ extract_prompt = ChatPromptTemplate.from_messages(
             "팀 단톡 대화에서 실행 가능한 할 일을 추출한다. "
             "팀원: {members}. 담당자나 기한을 대화에서 확인할 수 없으면 추측하지 말고 "
             "해당 값을 비워 둔다(JSON null). 'None'이나 '미정' 같은 글자를 값으로 넣지 않는다. "
+            "deadline_raw에는 '금요일', '내일 오후까지'처럼 기한 표현만 짧게 담는다. "
+            "문장 전체를 넣지 않는다. "
             "source_quote는 반드시 실제 대화 본문 한 문장이어야 한다. "
             "명확한 번복이 있으면 최신 발언을 따른다. "
             "이미 끝냈다고 밝힌 일도 빠뜨리지 말고 task로 추출하되, completed=True로 "

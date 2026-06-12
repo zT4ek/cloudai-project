@@ -10,7 +10,9 @@ resolve_prompt = ChatPromptTemplate.from_messages(
             "근거(source_quote)는 반드시 그 할 일을 직접 가리키는 문장이어야 한다. "
             "다른 할 일에 대한 문장을 그 할 일의 근거로 가져오지 않는다. "
             "해당 할 일을 직접 가리키는 근거가 없으면 confident=False로 답한다. "
-            "source_quote는 반드시 실제 대화 본문 한 문장이어야 한다.",
+            "source_quote는 반드시 실제 대화 본문 한 문장이어야 한다. "
+            "deadline의 value에는 '금요일', '내일 오후까지'처럼 기한 표현만 짧게 담는다. "
+            "문장 전체를 넣지 않는다.",
         ),
         (
             "human",

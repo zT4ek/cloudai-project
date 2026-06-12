@@ -39,8 +39,12 @@ _TIME_OF_DAY = ("오전", "오후", "아침", "점심", "저녁", "밤", "중")
 
 
 def _strip_qualifiers(raw: str) -> str:
-    """'까지', 조사(으로/로), 시간대 꼬리말을 떼어 날짜 표현만 남긴다."""
-    text = raw.strip().removesuffix("까지").strip()
+    """'까지', 조사(은/는/도/요, 으로/로), 시간대 꼬리말을 떼어 날짜 표현만 남긴다."""
+    text = raw.strip()
+    # '금요일까지는'처럼 '까지' 뒤에 붙는 조사를 먼저 뗀다
+    if len(text) > 1 and text.endswith(("은", "는", "도", "요")):
+        text = text[:-1].strip()
+    text = text.removesuffix("까지").strip()
     for particle in ("으로", "로"):
         if text.endswith(particle):
             text = text[: -len(particle)].strip()

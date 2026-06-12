@@ -11,7 +11,7 @@
 |------|------|------|
 | 언어 | Python 3.11+ | 타입힌트와 라이브러리 호환성 |
 | 그래프 | LangGraph | 조건 분기와 자기검증 루프 표현 |
-| LLM | OpenAI `gpt-4o-mini` | 빠르고 저렴하며 구조화 출력 지원 |
+| LLM | OpenAI `gpt-5` | 추출 품질 우선, 구조화 출력 지원 (reasoning 모델이라 temperature 미지정) |
 | LLM 래퍼 | LangChain `langchain-openai` | 프롬프트와 구조화 출력 연결 |
 | 검증 | Pydantic | LLM 응답 스키마 검증 |
 | UI | Streamlit | Python 코드만으로 데모 UI 구현 |

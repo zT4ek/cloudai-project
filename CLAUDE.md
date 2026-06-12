@@ -43,7 +43,7 @@
 | 언어 | Python 3.11+ |
 | 그래프 | LangGraph |
 | LLM 래퍼 | LangChain + `langchain-openai` |
-| 모델 | OpenAI `gpt-4o-mini` |
+| 모델 | OpenAI `gpt-5` (reasoning 모델이라 `temperature` 미지정) |
 | 구조화 출력 | Pydantic + `with_structured_output(..., method="json_schema")` |
 | UI | Streamlit |
 | resolve 정책 | 근거가 충분하면 보완, 부족하면 `needs_review` |

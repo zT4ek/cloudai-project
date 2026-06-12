@@ -53,6 +53,17 @@ def test_normalize_deadline_strips_time_of_day():
     assert normalize_deadline("목요일 오전까지", reference).isoformat() == "2026-06-04"
 
 
+def test_normalize_deadline_strips_trailing_particles():
+    reference = date.fromisoformat("2026-06-02")
+
+    assert normalize_deadline("금요일까지는", reference).isoformat() == "2026-06-05"
+    assert normalize_deadline("오늘은", reference).isoformat() == "2026-06-02"
+    assert normalize_deadline("내일까지요", reference).isoformat() == "2026-06-03"
+    assert normalize_deadline("내일 오후까지는", reference).isoformat() == "2026-06-03"
+    # 문장 전체는 여전히 해석하지 않는다
+    assert normalize_deadline("금요일까지는 끝낼 수 있어요", reference) is None
+
+
 def test_assign_normalizes_deadline_priority_and_confirmed_status():
     out = assign(_state([_task("T001", "영희", "내일")]))
 
